@@ -1,0 +1,86 @@
+[
+ {
+  "liga": "D1",
+  "spiel": "FC Schalke 04 – Werder Bremen",
+  "anstoss": "2027-01-14T19:30:00Z",
+  "markt": "1X2",
+  "gewinn_pct": 0.009,
+  "summe_implizit": 0.9911,
+  "beine": [
+   {
+    "ausgang": "1",
+    "quote": 2.7,
+    "quote_netto": 2.7,
+    "buchmacher": "Unibet (SE)"
+   },
+   {
+    "ausgang": "X",
+    "quote": 3.85,
+    "quote_netto": 3.85,
+    "buchmacher": "1xBet"
+   },
+   {
+    "ausgang": "2",
+    "quote": 2.77,
+    "quote_netto": 2.77,
+    "buchmacher": "1xBet"
+   }
+  ]
+ },
+ {
+  "liga": "D1",
+  "spiel": "Union Berlin – SC Paderborn",
+  "anstoss": "2027-01-13T19:30:00Z",
+  "markt": "1X2",
+  "gewinn_pct": 0.0069,
+  "summe_implizit": 0.9931,
+  "beine": [
+   {
+    "ausgang": "1",
+    "quote": 2.54,
+    "quote_netto": 2.54,
+    "buchmacher": "1xBet"
+   },
+   {
+    "ausgang": "X",
+    "quote": 3.84,
+    "quote_netto": 3.84,
+    "buchmacher": "1xBet"
+   },
+   {
+    "ausgang": "2",
+    "quote": 2.95,
+    "quote_netto": 2.95,
+    "buchmacher": "Unibet (NL)"
+   }
+  ]
+ },
+ {
+  "liga": "D1",
+  "spiel": "Eintracht Frankfurt – FC Schalke 04",
+  "anstoss": "2027-01-09T14:30:00Z",
+  "markt": "1X2",
+  "gewinn_pct": 0.0024,
+  "summe_implizit": 0.9976,
+  "beine": [
+   {
+    "ausgang": "1",
+    "quote": 1.67,
+    "quote_netto": 1.67,
+    "buchmacher": "1xBet"
+   },
+   {
+    "ausgang": "X",
+    "quote": 4.8,
+    "quote_netto": 4.8,
+    "buchmacher": "Tipico"
+   },
+   {
+    "ausgang": "2",
+    "quote": 5.25,
+    "quote_netto": 5.25,
+    "buchmacher": "Coolbet"
+   }
+  ]
+ }
+]
