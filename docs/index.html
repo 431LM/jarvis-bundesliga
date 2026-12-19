@@ -112,6 +112,28 @@ details p{font-size:14px;color:#ddd3ee;margin:6px 0 0}
 .near td{font-size:14px}
 .tipico{margin-top:10px;background:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
 .tipico b{color:var(--acc)}
+select{font:16px Inter,sans-serif;height:44px;width:100%;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 10px}
+.ksetup{grid-template-columns:220px 140px minmax(0,1fr)}
+.kbtns{display:flex;flex-wrap:wrap;gap:6px}
+.kbtns button,.picks button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font:600 15px Inter,sans-serif;padding:0 14px;cursor:pointer}
+.kbtns button:hover,.picks button:hover{border-color:var(--acc)}
+.kbtns .ghost{background:transparent;color:var(--mute)}
+.picks{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}
+.picks button{padding:0 6px;font-size:14px;line-height:1.15}
+.picks button small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.picks button[aria-pressed=true]{background:var(--acc);color:#1b0b33;border-color:var(--acc)}
+.picks button[aria-pressed=true] small{color:#1b0b33}
+.kleg{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;background:var(--panel);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.kleg .q{font-family:"Barlow Condensed",sans-serif;font-size:24px}
+.kleg button{background:transparent;border:0;color:var(--mute);font-size:22px;width:40px;height:40px;cursor:pointer;border-radius:8px}
+.kleg button:hover{background:var(--panel2);color:var(--ink)}
+.ksum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.ksum div{background:var(--panel2);border-radius:10px;padding:10px 12px}
+.ksum small{display:block;color:var(--mute);font-size:13px}.ksum b{font-family:"Barlow Condensed",sans-serif;font-size:30px}
+.how{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px}
+.how ol{margin:6px 0 0;padding-left:20px}
+.kbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:6;background:var(--acc);color:#1b0b33;font-weight:700;text-decoration:none;border-radius:999px;padding:12px 20px;box-shadow:0 6px 24px rgba(0,0,0,.5);white-space:nowrap;font-size:15px}
+.kbar[hidden]{display:none}
 .stakebox{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute)}
 .stakebox input{width:120px}
 input{font:16px Inter,sans-serif;height:44px;width:100%;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 10px}
@@ -148,13 +170,14 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 footer{background:#0b0614;color:var(--mute);font-size:15px}
 @media(max-width:900px){.hgrid,.grid2,.cards,.sure,.gloss{grid-template-columns:minmax(0,1fr)}.accs{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.books{grid-column:1/-1}}
+@media(max-width:900px){.ksetup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ksetup>div{grid-column:1/-1}.ksum{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.pre dl{grid-template-columns:minmax(0,1fr)}.links{display:none}.facts,.card .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.res{grid-template-columns:minmax(0,1fr)}.leg{grid-template-columns:30px minmax(0,1fr) 60px 80px;font-size:14px}table{font-size:13px}}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
   <div class="logo">JARVIS <span>Bundesliga</span></div>
-  <div class="links"><a href="#prognosen">Prognosen</a><a href="#sicher">Sichere Wetten</a><a href="#portfolio">Portfolio</a><a href="#denken">So denkt JARVIS</a><a href="#rechner">Rechner</a><a href="#hilfe">Erklärungen</a></div>
+  <div class="links"><a href="#prognosen">Prognosen</a><a href="#kombi">Kombi-Schein</a><a href="#sicher">Sichere Wetten</a><a href="#portfolio">Portfolio</a><a href="#denken">So denkt JARVIS</a><a href="#rechner">Rechner</a><a href="#hilfe">Erklärungen</a></div>
   <div class="live"><span class="dot" id="dot"></span><span id="stand">lädt …</span></div>
 </div></nav>
 
@@ -178,6 +201,22 @@ footer{background:#0b0614;color:var(--mute);font-size:15px}
     <div id="fixtures"></div>
   </div>
 </section>
+
+<section class="band sect" id="kombi">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Dein Kombi-Schein</h2><div class="sub">Mehrere Tipps in einen Schein: Bei jedem Spiel oben auf 1, X oder 2 tippen – oder JARVIS einen Vorschlag machen lassen. Alle Tipps müssen stimmen.</div></div>
+    </div>
+    <div class="setup ksetup">
+      <label class="f" for="kbook">Buchmacher<select id="kbook"></select></label>
+      <label class="f" for="kstake">Einsatz €<input id="kstake" type="number" min="1" step="1" value="5" inputmode="decimal"></label>
+      <div class="f">JARVIS-Vorschlag (sicherste Favoriten)<div class="kbtns"><button type="button" data-auto="2">2er</button><button type="button" data-auto="3">3er</button><button type="button" data-auto="4">4er</button><button type="button" data-auto="0" class="ghost">Leeren</button></div></div>
+    </div>
+    <div id="kslip"></div>
+  </div>
+</section>
+
+<a href="#kombi" class="kbar" id="kbar" hidden></a>
 
 <section class="band sect" id="sicher">
   <div class="wrap">
@@ -386,7 +425,7 @@ function renderFixtures() {
         <div class="fact"><small>Über 2,5 Tore</small><b>${pc(f.p_o25)}</b></div>
         <div class="fact"><small>Beide treffen</small><b>${pc(f.p_btts)}</b></div>
       </div>
-      ${bar(f)}${preBlock(f)}${tipicoLine(f, g)}
+      ${bar(f)}${preBlock(f)}${tipicoLine(f, g)}${pickRow(f)}
       <details><summary>Quoten &amp; Begründung</summary>${odds(f)}${verdict(g)}
         <p>${esc(f.gedanke)}</p>
         <p class="sub">Weitere wahrscheinliche Ergebnisse: ${g.sc.slice(1, 4).map(s => `${s[0]}:${s[1]} (${pc(s[2])})`).join(' · ')} · Erwartete Tore ${nf(f.xg_h, 1)} : ${nf(f.xg_a, 1)} · ${f.n_books ?? ''} Buchmacher verglichen</p>
@@ -428,7 +467,7 @@ function renderBooks() {
   const chip = ([k, n]) => `<label><input type="checkbox" value="${esc(k)}" ${BOOKS.has(k) ? 'checked' : ''}>${esc(n)}</label>`;
   const de = list.filter(([k]) => DE_BOOKS.includes(k)), rest = list.filter(([k]) => !DE_BOOKS.includes(k));
   $('books').innerHTML = `<div>${de.map(chip).join('')}</div><details${rest.some(([k]) => BOOKS.has(k)) ? ' open' : ''}><summary>Weitere Anbieter (meist ohne deutsche Lizenz)</summary><div>${rest.map(chip).join('')}</div></details>`;
-  $('books').onchange = e => { e.target.checked ? BOOKS.add(e.target.value) : BOOKS.delete(e.target.value); store.set('jv-books', JSON.stringify([...BOOKS])); renderSure(); renderFixtures(); renderNext(); };
+  $('books').onchange = e => { e.target.checked ? BOOKS.add(e.target.value) : BOOKS.delete(e.target.value); store.set('jv-books', JSON.stringify([...BOOKS])); kombiBooks(); renderSure(); renderFixtures(); renderNext(); renderKombi(); };
 }
 const outName = (f, i) => [`1 – ${f.home} gewinnt`, 'X – Unentschieden', `2 – ${f.away} gewinnt`][i];
 function renderSure() {
@@ -468,6 +507,67 @@ function tipicoLine(f, g) {
   return `<div class="tipico"><span>Bei <b>${esc(v[0])}</b> eingeben:</span><span>Wette „Endergebnis“ → Tipp <strong>${esc(outName(f, i))}</strong></span><span>Quote ${nf(q)}</span><span class="sub">10 € → ${eur(10 * net(q, k, t))} Auszahlung · Chance ${pc(g.p)} · nicht sicher</span></div>`;
 }
 
+// ---------- Kombi-Schein
+const fid = f => f.home + '|' + f.away + '|' + f.kickoff;
+let KOMBI = {};
+try { KOMBI = JSON.parse(store.get('jv-kombi') || '{}'); } catch { KOMBI = {}; }
+const saveK = () => store.set('jv-kombi', JSON.stringify(KOMBI));
+const kbook = () => $('kbook').value || 'tipico_de';
+const IDX = {h: 0, d: 1, a: 2}, SYM = {h: '1', d: 'X', a: '2'};
+function pickRow(f) {
+  const v = f.quoten && f.quoten[kbook()], cur = KOMBI[fid(f)];
+  if (!v) return '';
+  return `<div class="picks"><span>In Kombi:</span>${['h', 'd', 'a'].map(k =>
+    `<button type="button" data-pick="${esc(fid(f))}" data-k="${k}" aria-pressed="${cur === k}">${SYM[k]} · ${nf(v[IDX[k] + 1])}<small>${pc(f['p_' + k])}</small></button>`).join('')}</div>`;
+}
+function kombiLegs() {
+  const by = Object.fromEntries(S.spiele.map(f => [fid(f), f]));
+  for (const id of Object.keys(KOMBI)) if (!by[id]) delete KOMBI[id];  // Spiel vorbei/weg
+  return Object.entries(KOMBI).map(([id, k]) => ({f: by[id], k})).sort((a, b) => String(a.f.kickoff).localeCompare(String(b.f.kickoff)));
+}
+function renderKombi() {
+  const bk = kbook(), t = tax(), T = Math.max(+$('kstake').value || 5, 0.5);
+  const legs = kombiLegs(), ok = legs.filter(l => l.f.quoten && l.f.quoten[bk]);
+  const bname = (NAMES[bk] || (S.spiele.find(f => f.quoten && f.quoten[bk]) || {quoten: {[bk]: [bk]}}).quoten[bk][0]);
+  const bar = $('kbar');
+  if (legs.length) { bar.hidden = false; const q = ok.reduce((a, l) => a * l.f.quoten[bk][IDX[l.k] + 1], 1); bar.textContent = `Kombi: ${legs.length} Tipp${legs.length > 1 ? 's' : ''} · Quote ${nf(q)} · ansehen`; }
+  else bar.hidden = true;
+  if (!legs.length) { $('kslip').innerHTML = '<div class="empty">Noch leer. Tippe bei den Spielen oben auf 1, X oder 2 – oder nimm einen JARVIS-Vorschlag.</div>'; return; }
+  const q = ok.reduce((a, l) => a * l.f.quoten[bk][IDX[l.k] + 1], 1);
+  const p = ok.reduce((a, l) => a * l.f['p_' + l.k], 1);
+  const pay = T * q * (1 - t), ev = p * q * (1 - t) - 1;
+  $('kslip').innerHTML = legs.map(l => {
+    const v = l.f.quoten && l.f.quoten[bk], d = when(l.f.kickoff), i = IDX[l.k];
+    return `<div class="kleg"><div><div class="sub">${d ? dayName(d) + ', ' + hm(d) + ' Uhr' : ''} · ${lgName(l.f.league)}</div>
+      <strong>${esc(l.f.home)} – ${esc(l.f.away)}</strong><div>Tipp <b>${esc(outName(l.f, i))}</b> · Chance ${pc(l.f['p_' + l.k])}</div></div>
+      <span class="q">${v ? nf(v[i + 1]) : '<span class="sub" style="font-size:14px">nicht bei ' + esc(bname) + '</span>'}</span>
+      <button type="button" data-del="${esc(fid(l.f))}" aria-label="Tipp entfernen">×</button></div>`;
+  }).join('') + `<div class="ksum">
+      <div><small>Gesamtquote</small><b>${nf(q)}</b></div>
+      <div><small>Auszahlung bei ${eur(T)}</small><b class="up">${eur(pay)}</b></div>
+      <div><small>Chance, dass alle stimmen</small><b>${pc(p)}</b></div>
+      <div><small>Auf lange Sicht pro Schein</small><b class="${ev >= 0 ? 'up' : 'down'}">${ev >= 0 ? '+' : ''}${eur(T * ev)}</b></div></div>
+    <div class="how"><strong>So gibst du es bei ${esc(bname)} ein:</strong><ol>
+      ${ok.map(l => `<li>${esc(l.f.home)} – ${esc(l.f.away)} öffnen → „Endergebnis“ → <b>${SYM[l.k]}</b> antippen (Quote ${nf(l.f.quoten[bk][IDX[l.k] + 1])})</li>`).join('')}
+      <li>Im Wettschein „Kombi“ wählen, ${eur(T)} eintragen. Angezeigte Gesamtquote sollte etwa ${nf(q)} sein.</li></ol>
+      <div class="sub" style="margin-top:6px">Ehrlich: Eine Kombi ist nicht sicher. Ein falscher Tipp und der ganze Einsatz ist weg – bei ${ok.length} Tipps gewinnst du etwa ${p > 0 ? 'jeden ' + Math.max(1, Math.round(1 / p)) + '. Schein' : 'fast nie'}. Die Buchmacher-Marge steckt in jedem Tipp, deshalb ist „auf lange Sicht“ meist negativ.${legs.length > ok.length ? ' Spiele ohne Quote bei diesem Buchmacher sind nicht eingerechnet.' : ''}</div></div>`;
+}
+function kombiBooks() {
+  const opts = bookList().filter(([k]) => BOOKS.has(k));
+  const cur = store.get('jv-kbook') || 'tipico_de';
+  $('kbook').innerHTML = (opts.length ? opts : bookList()).map(([k, n]) => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+}
+function autoKombi(n) {
+  KOMBI = {};
+  if (n) {
+    const bk = kbook();
+    S.spiele.filter(f => f.quoten && f.quoten[bk]).map(f => ({f, g: prog(f)}))
+      .filter(x => x.g.key !== 'd').sort((a, b) => b.g.p - a.g.p).slice(0, n)
+      .forEach(x => { KOMBI[fid(x.f)] = x.g.key; });
+  }
+  saveK(); renderFixtures(); renderKombi();
+}
+
 function renderPortfolio() {
   const p = S.portfolio, diff = p.gesamt - p.start;
   $('total').textContent = eur(p.gesamt);
@@ -502,8 +602,8 @@ function render() {
   $('ngames').textContent = S.spiele.length;
   const ds = S.spiele.map(f => when(f.kickoff)).filter(Boolean);
   $('nrange').textContent = ds.length ? `${ds[0].toLocaleDateString('de-DE', {...TZ, day: 'numeric', month: 'short'})} bis ${ds.at(-1).toLocaleDateString('de-DE', {...TZ, day: 'numeric', month: 'short'})}` : '';
-  renderBooks();
-  renderNext(); renderFixtures(); renderSure(); renderPortfolio(); renderThink();
+  renderBooks(); kombiBooks();
+  renderNext(); renderFixtures(); renderKombi(); renderSure(); renderPortfolio(); renderThink();
 }
 
 for (const b of document.querySelectorAll('[data-lg]')) {
@@ -515,8 +615,18 @@ for (const b of document.querySelectorAll('[data-rl]')) b.addEventListener('clic
 });
 $('sstake').value = store.get('jv-stake') || 100;
 $('sstake').addEventListener('input', () => { store.set('jv-stake', $('sstake').value); if (S) renderSure(); });
+$('fixtures').addEventListener('click', e => {
+  const b = e.target.closest('[data-pick]'); if (!b || !S) return;
+  const id = b.dataset.pick; KOMBI[id] === b.dataset.k ? delete KOMBI[id] : (KOMBI[id] = b.dataset.k);
+  saveK(); renderFixtures(); renderKombi();
+});
+$('kslip').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; delete KOMBI[b.dataset.del]; saveK(); renderFixtures(); renderKombi(); });
+document.querySelectorAll('[data-auto]').forEach(b => b.addEventListener('click', () => S && autoKombi(+b.dataset.auto)));
+$('kbook').addEventListener('change', () => { store.set('jv-kbook', $('kbook').value); renderFixtures(); renderKombi(); });
+$('kstake').value = store.get('jv-kstake') || 5;
+$('kstake').addEventListener('input', () => { store.set('jv-kstake', $('kstake').value); if (S) renderKombi(); });
 $('stax').value = store.get('jv-tax') || 5.3;
-$('stax').addEventListener('input', () => { store.set('jv-tax', $('stax').value); if (S) { renderSure(); renderFixtures(); renderNext(); } });
+$('stax').addEventListener('input', () => { store.set('jv-tax', $('stax').value); if (S) { renderSure(); renderFixtures(); renderNext(); renderKombi(); } });
 
 (async () => {
   try {
