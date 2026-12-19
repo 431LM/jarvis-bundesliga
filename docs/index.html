@@ -97,6 +97,21 @@ details p{font-size:14px;color:#ddd3ee;margin:6px 0 0}
 .leg{display:grid;grid-template-columns:36px minmax(0,1fr) 70px 90px;gap:8px;align-items:center;background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:15px}
 .leg b{font-family:"Barlow Condensed",sans-serif;font-size:20px;text-align:center}
 .leg .n{text-align:right;font-variant-numeric:tabular-nums}
+.setup{display:grid;grid-template-columns:180px 220px minmax(0,1fr);gap:14px;align-items:start;background:var(--panel);border-radius:14px;padding:16px;margin-bottom:16px}
+.books{border:0;margin:0;padding:0;min-width:0}.books legend{font-size:14px;color:var(--mute);padding:0;margin-bottom:6px}
+.books details div{margin-top:6px}.books div{display:flex;flex-wrap:wrap;gap:6px}
+.books label{display:flex;align-items:center;gap:6px;background:var(--panel2);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:36px}
+.books label:has(input:checked){background:var(--acc);color:#1b0b33;font-weight:600}
+.books input{width:auto;height:auto;accent-color:#1b0b33}
+.slip{display:grid;gap:8px;margin-top:12px}
+.slipleg{background:var(--panel2);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.slipleg .bk{font-weight:700;font-size:16px}
+.slipleg .amt{font-family:"Barlow Condensed",sans-serif;font-size:28px;text-align:right;grid-row:span 2}
+.slipleg .what{font-size:14px;color:#ddd3ee}
+.outc{font-size:14px;margin-top:10px}.outc td,.outc th{padding:6px 8px}
+.near td{font-size:14px}
+.tipico{margin-top:10px;background:var(--bg);border-radius:10px;padding:10px 14px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.tipico b{color:var(--acc)}
 .stakebox{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--mute)}
 .stakebox input{width:120px}
 input{font:16px Inter,sans-serif;height:44px;width:100%;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:0 10px}
@@ -132,6 +147,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .empty{background:var(--panel);border-radius:12px;padding:16px;color:var(--mute)}
 footer{background:#0b0614;color:var(--mute);font-size:15px}
 @media(max-width:900px){.hgrid,.grid2,.cards,.sure,.gloss{grid-template-columns:minmax(0,1fr)}.accs{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.setup{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.books{grid-column:1/-1}}
 @media(max-width:600px){.pre dl{grid-template-columns:minmax(0,1fr)}.links{display:none}.facts,.card .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.res{grid-template-columns:minmax(0,1fr)}.leg{grid-template-columns:30px minmax(0,1fr) 60px 80px;font-size:14px}table{font-size:13px}}
 </style>
 </head>
@@ -147,7 +163,7 @@ footer{background:#0b0614;color:var(--mute);font-size:15px}
     <div class="next" id="next"><div class="sub">Nächstes Spiel wird geladen …</div></div>
     <div class="side">
       <div class="kpi"><small>Spiele mit Prognose</small><div class="big" id="ngames">–</div><small id="nrange"></small></div>
-      <div class="kpi"><small>Sichere Wetten (Surebets) jetzt</small><div class="big" id="nsure">–</div><small><a href="#sicher">ansehen</a></small></div>
+      <div class="kpi"><small>Sichere Wettscheine bei deinen Buchmachern</small><div class="big" id="nsure">–</div><small><a href="#sicher">ansehen</a></small></div>
       <div class="kpi"><small>Paper-Portfolio (Start 1.000 €)</small><div class="big" id="total">–</div><small id="totald"></small></div>
     </div>
   </div>
@@ -166,10 +182,14 @@ footer{background:#0b0614;color:var(--mute);font-size:15px}
 <section class="band sect" id="sicher">
   <div class="wrap">
     <div class="head">
-      <div><h2>Sichere Wetten</h2><div class="sub">Auf alle Ausgänge bei verschiedenen Buchmachern setzen – Gewinn egal wie das Spiel ausgeht. Gilt nur, solange die Quoten noch stehen.</div></div>
-      <label class="stakebox" for="sstake">Dein Einsatz €<input id="sstake" type="number" min="10" step="10" value="100" inputmode="decimal"></label>
+      <div><h2>Dein sicherer Wettschein</h2><div class="sub">Auf alle drei Ausgänge bei deinen Buchmachern setzen, sodass du nach Steuer immer im Plus bist. JARVIS prüft dafür jedes Spiel mit deinen Anbietern.</div></div>
     </div>
-    <div class="sure" id="surebets"></div>
+    <div class="setup">
+      <label class="f" for="sstake">Gesamteinsatz €<input id="sstake" type="number" min="5" step="5" value="100" inputmode="decimal"></label>
+      <label class="f" for="stax">Wettsteuer % (Deutschland 5,3)<input id="stax" type="number" min="0" max="20" step="0.1" value="5.3" inputmode="decimal"></label>
+      <fieldset class="books"><legend>Meine Buchmacher (wo du ein Konto hast)</legend><div id="books"></div></fieldset>
+    </div>
+    <div id="surebets"></div>
   </div>
 </section>
 
@@ -345,7 +365,7 @@ function renderNext() {
       <div class="fact"><small>Sicherer: Doppelte Chance ${g.dc[0]}</small><b>${pc(g.dc[1])}</b></div>
       <div class="fact"><small>Mehr als 2 Tore</small><b>${pc(f.p_o25)}</b></div>
     </div>
-    ${bar(f)}${preBlock(f)}${odds(f)}${verdict(g)}
+    ${bar(f)}${preBlock(f)}${tipicoLine(f, g)}${odds(f)}${verdict(g)}
     <div class="why">${esc(f.gedanke)}</div>`;
 }
 
@@ -366,7 +386,7 @@ function renderFixtures() {
         <div class="fact"><small>Über 2,5 Tore</small><b>${pc(f.p_o25)}</b></div>
         <div class="fact"><small>Beide treffen</small><b>${pc(f.p_btts)}</b></div>
       </div>
-      ${bar(f)}${preBlock(f)}
+      ${bar(f)}${preBlock(f)}${tipicoLine(f, g)}
       <details><summary>Quoten &amp; Begründung</summary>${odds(f)}${verdict(g)}
         <p>${esc(f.gedanke)}</p>
         <p class="sub">Weitere wahrscheinliche Ergebnisse: ${g.sc.slice(1, 4).map(s => `${s[0]}:${s[1]} (${pc(s[2])})`).join(' · ')} · Erwartete Tore ${nf(f.xg_h, 1)} : ${nf(f.xg_a, 1)} · ${f.n_books ?? ''} Buchmacher verglichen</p>
@@ -375,17 +395,77 @@ function renderFixtures() {
   $('fixtures').innerHTML = out + (open ? '</div>' : '');
 }
 
+// ---------- Wettschein: beste Kombination der drei Ausgänge bei DEINEN Buchmachern, nach Steuer
+const DE_BOOKS = ['tipico_de', 'winamax_de', 'sport888', 'betway', 'leovegas', 'unibet_uk', 'betano_uk'];
+let BOOKS = null;
+const EXCH = {betfair_ex_eu: 0.05, betfair_ex_uk: 0.05, matchbook: 0.02, smarkets: 0.02};
+const NAMES = {betfair_ex_eu: 'Betfair Börse (EU)', betfair_ex_uk: 'Betfair Börse (UK)', betfair_sb_uk: 'Betfair Sportsbook'};
+const net = (q, k, t) => (1 + (q - 1) * (1 - (EXCH[k] || 0))) * (1 - t);
+const tax = () => Math.min(Math.max(+$('stax').value || 0, 0), 20) / 100;
+function bookList() {
+  const all = {};
+  for (const f of S.spiele) for (const [k, v] of Object.entries(f.quoten || {})) all[k] = NAMES[k] || v[0];
+  return Object.entries(all).sort((a, b) => (DE_BOOKS.indexOf(b[0]) >= 0) - (DE_BOOKS.indexOf(a[0]) >= 0) || a[1].localeCompare(b[1]));
+}
+function slips() {
+  const t = tax(), out = [];
+  for (const f of S.spiele) {
+    const best = [null, null, null];
+    for (const [k, v] of Object.entries(f.quoten || {})) {
+      if (!BOOKS.has(k)) continue;
+      for (let i = 0; i < 3; i++) { const n = net(v[i + 1], k, t); if (!best[i] || n > best[i].n) best[i] = {q: v[i + 1], n, b: NAMES[k] || v[0], k}; }
+    }
+    if (best.some(x => !x)) continue;
+    const sum = best.reduce((a, x) => a + 1 / x.n, 0);
+    out.push({f, best, sum, pct: 1 / sum - 1});
+  }
+  return out.sort((a, b) => b.pct - a.pct);
+}
+function renderBooks() {
+  const saved = store.get('jv-books');
+  const list = bookList();
+  if (!BOOKS) BOOKS = new Set(saved ? JSON.parse(saved) : ['tipico_de', 'winamax_de']);
+  const chip = ([k, n]) => `<label><input type="checkbox" value="${esc(k)}" ${BOOKS.has(k) ? 'checked' : ''}>${esc(n)}</label>`;
+  const de = list.filter(([k]) => DE_BOOKS.includes(k)), rest = list.filter(([k]) => !DE_BOOKS.includes(k));
+  $('books').innerHTML = `<div>${de.map(chip).join('')}</div><details${rest.some(([k]) => BOOKS.has(k)) ? ' open' : ''}><summary>Weitere Anbieter (meist ohne deutsche Lizenz)</summary><div>${rest.map(chip).join('')}</div></details>`;
+  $('books').onchange = e => { e.target.checked ? BOOKS.add(e.target.value) : BOOKS.delete(e.target.value); store.set('jv-books', JSON.stringify([...BOOKS])); renderSure(); renderFixtures(); renderNext(); };
+}
+const outName = (f, i) => [`1 – ${f.home} gewinnt`, 'X – Unentschieden', `2 – ${f.away} gewinnt`][i];
 function renderSure() {
-  const T = +$('sstake').value || 100;
-  $('surebets').innerHTML = S.surebets.length ? S.surebets.map(a => {
-    const s = a.beine.reduce((x, l) => x + 1 / l.quote_netto, 0);
-    const d = when(a.anstoss);
-    return `<div class="sb"><div class="meta"><span class="chip">${d ? dayName(d) + ', ' + hm(d) + ' Uhr' : ''}</span></div>
-      <h3 style="margin:8px 0 2px">${esc(a.spiel)}</h3>
-      <div class="big">+${eur(T * a.gewinn_pct)}</div><div class="sub">sicherer Gewinn bei ${eur(T)} Einsatz (+${nf(a.gewinn_pct * 100)} %)</div>
-      <div class="legs">${a.beine.map(l => `<div class="leg"><b>${esc(l.ausgang)}</b><span>${esc(l.buchmacher)}</span><span class="n">@${nf(l.quote)}</span><span class="n"><strong>${eur(T / (l.quote_netto * s))}</strong></span></div>`).join('')}</div>
-      <div class="sub" style="margin-top:8px">Alle Wetten gleichzeitig setzen und vorher prüfen, ob die Quoten noch stehen.</div></div>`;
-  }).join('') : '<div class="empty">Gerade keine sichere Wette. Surebets sind selten und oft nach Minuten weg – JARVIS sucht bei jedem Lauf neu.</div>';
+  const T = Math.max(+$('sstake').value || 100, 1), t = tax(), all = slips();
+  for (const x of all) {
+    x.st = x.best.map(b => Math.round(T / (b.n * x.sum) * 10) / 10);
+    x.tot = x.st.reduce((a, v) => a + v, 0);
+    x.pay = x.best.map((b, i) => x.st[i] * b.n);
+    x.minP = Math.min(...x.pay) - x.tot;
+  }
+  const good = all.filter(x => x.pct > 0 && x.minP >= 0.01);
+  $('nsure').textContent = good.length;
+  const slip = x => {
+    const {st, pay, tot, minP} = x, d = when(x.f.kickoff);
+    return `<div class="sb"><div class="meta"><span class="chip">${d ? dayName(d) + ', ' + hm(d) + ' Uhr' : ''}</span><span>${lgName(x.f.league)}</span></div>
+      <h3 style="margin:8px 0 2px">${esc(x.f.home)} – ${esc(x.f.away)}</h3>
+      <div class="big">+${eur(minP)}</div><div class="sub">sicher nach ${nf(t * 100, 1)} % Steuer${x.best.some(b => EXCH[b.k]) ? ' und Börsengebühr' : ''}, egal wie das Spiel ausgeht (Einsatz ${eur(tot)})</div>
+      <div class="slip">${x.best.map((b, i) => `<div class="slipleg"><span class="bk">${i + 1}. Bei ${esc(b.b)}</span><span class="amt">${eur(st[i])}</span>
+        <span class="what">${esc(x.f.home)} – ${esc(x.f.away)} · Wette „Endergebnis“ (3-Weg) · Tipp <b>${esc(outName(x.f, i))}</b> · Quote mindestens <b>${nf(b.q)}</b></span></div>`).join('')}</div>
+      <table class="outc"><thead><tr><th>Wenn …</th><th class="n">Auszahlung</th><th class="n">Gewinn</th></tr></thead><tbody>
+      ${x.best.map((b, i) => `<tr><td>${esc(outName(x.f, i))}</td><td class="n">${eur(pay[i])}</td><td class="n up">+${eur(pay[i] - tot)}</td></tr>`).join('')}</tbody></table>
+      <div class="sub" style="margin-top:8px">Alle drei Wetten direkt nacheinander setzen. Ist eine Quote gefallen: nicht setzen.</div></div>`;
+  };
+  const near = all.filter(x => !good.includes(x)).slice(0, 5).map(x => `<tr><td>${esc(x.f.home)} – ${esc(x.f.away)}</td><td>${x.best.map((b, i) => ['1', 'X', '2'][i] + ' ' + esc(b.b) + ' ' + nf(b.q)).join(' · ')}</td><td class="n ${x.pct > 0 ? 'up' : 'down'}">${sp(x.pct)}</td></tr>`).join('');
+  $('surebets').innerHTML = good.length ? `<div class="sure">${good.map(slip).join('')}</div>${near ? `<h3 style="margin:18px 0 6px">Weitere Spiele</h3><div class="scroll"><table class="near"><thead><tr><th>Spiel</th><th>Beste Quoten bei deinen Buchmachern</th><th class="n">nach Steuer</th></tr></thead><tbody>${near}</tbody></table></div>` : ''}`
+    : `<div class="empty"><strong style="color:var(--ink)">Gerade kein sicherer Wettschein bei deinen ${BOOKS.size} Buchmacher${BOOKS.size === 1 ? '' : 'n'}.</strong>
+       Mit nur einem Anbieter (z. B. nur Tipico) ist ein sicherer Gewinn nie möglich – deren Quoten haben immer eine Marge. Nötig sind mindestens zwei, besser mehr Konten. JARVIS prüft bei jedem Lauf neu.</div>
+       ${near ? `<h3 style="margin:18px 0 6px">Am nächsten dran</h3><div class="scroll"><table class="near"><thead><tr><th>Spiel</th><th>Beste Quoten bei deinen Buchmachern</th><th class="n">nach Steuer</th></tr></thead><tbody>${near}</tbody></table></div>` : ''}`;
+}
+
+// Tipico-Zeile pro Spiel: was genau eintragen
+function tipicoLine(f, g) {
+  const k = BOOKS && BOOKS.has('tipico_de') ? 'tipico_de' : BOOKS && [...BOOKS].find(b => f.quoten && f.quoten[b]);
+  const v = k && f.quoten && f.quoten[k];
+  if (!v) return '';
+  const i = {h: 0, d: 1, a: 2}[g.key], q = v[i + 1], t = tax();
+  return `<div class="tipico"><span>Bei <b>${esc(v[0])}</b> eingeben:</span><span>Wette „Endergebnis“ → Tipp <strong>${esc(outName(f, i))}</strong></span><span>Quote ${nf(q)}</span><span class="sub">10 € → ${eur(10 * net(q, k, t))} Auszahlung · Chance ${pc(g.p)} · nicht sicher</span></div>`;
 }
 
 function renderPortfolio() {
@@ -422,7 +502,7 @@ function render() {
   $('ngames').textContent = S.spiele.length;
   const ds = S.spiele.map(f => when(f.kickoff)).filter(Boolean);
   $('nrange').textContent = ds.length ? `${ds[0].toLocaleDateString('de-DE', {...TZ, day: 'numeric', month: 'short'})} bis ${ds.at(-1).toLocaleDateString('de-DE', {...TZ, day: 'numeric', month: 'short'})}` : '';
-  $('nsure').textContent = S.surebets.length;
+  renderBooks();
   renderNext(); renderFixtures(); renderSure(); renderPortfolio(); renderThink();
 }
 
@@ -435,6 +515,8 @@ for (const b of document.querySelectorAll('[data-rl]')) b.addEventListener('clic
 });
 $('sstake').value = store.get('jv-stake') || 100;
 $('sstake').addEventListener('input', () => { store.set('jv-stake', $('sstake').value); if (S) renderSure(); });
+$('stax').value = store.get('jv-tax') || 5.3;
+$('stax').addEventListener('input', () => { store.set('jv-tax', $('stax').value); if (S) { renderSure(); renderFixtures(); renderNext(); } });
 
 (async () => {
   try {

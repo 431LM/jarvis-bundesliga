@@ -76,12 +76,16 @@ def parse_events(events: list[dict], league: str, known_teams: list[str]) -> pd.
         h2h: dict[str, list[float]] = {"h": [], "d": [], "a": []}
         best: dict[str, tuple[float, str]] = {}
         pin: dict[str, float] = {}
+        quoten: dict[str, list] = {}  # je Buchmacher [Name, 1, X, 2] -> Wettschein auf der Seite
         ou: dict[str, list[float]] = {"o25": [], "u25": []}
         for bm in ev.get("bookmakers", []):
             for mk in bm.get("markets", []):
                 if mk["key"] == "h2h":
                     for o in mk["outcomes"]:
                         k = "h" if o["name"] == home else "a" if o["name"] == away else "d"
+                        q = quoten.setdefault(bm["key"], [bm.get("title", bm["key"]), None, None, None])
+                        if mkey[k] not in med or plausible(float(o["price"]), med[mkey[k]]):
+                            q["hda".index(k) + 1] = float(o["price"])
                         h2h[k].append(float(o["price"]))
                         eff = effective_odds(float(o["price"]), bm["key"])  # Börsen nach Kommission
                         if mkey[k] in med and not plausible(float(o["price"]), med[mkey[k]]):
@@ -103,6 +107,7 @@ def parse_events(events: list[dict], league: str, known_teams: list[str]) -> pd.
             "home": match_team(home, known_teams), "away": match_team(away, known_teams),
             "home_raw": home, "away_raw": away, "hg": np.nan, "ag": np.nan,
             "n_books": len(ev.get("bookmakers", [])),
+            "quoten": {k: v for k, v in quoten.items() if None not in v},
         }
         import os
         use_max = os.getenv("JARVIS_BET_PRICE", "avg") == "max"

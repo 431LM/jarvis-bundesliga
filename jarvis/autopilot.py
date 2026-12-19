@@ -84,7 +84,7 @@ def run_cycle(leagues: list[str], seasons_back: int = 7, horizon_days: int = 4, 
         preds = brain.predictor.predict_upcoming(played, fixtures) if len(fixtures) else pd.DataFrame()
         if len(preds):
             keep = [c for c in preds.columns if c.split("_")[0] in (
-                "kickoff", "date", "league", "home", "away", "p", "avg", "max", "book", "pin", "xg", "n", "elo", "dc", "mkt")]
+                "kickoff", "date", "league", "home", "away", "p", "quoten", "avg", "max", "book", "pin", "xg", "n", "elo", "dc", "mkt")]
             brain.save_json("latest_fixtures.json", preds[keep].assign(
                 kickoff=preds["kickoff"].astype(str) if "kickoff" in preds else None).to_dict("records"))
             preds = preds[preds["date"] <= now + pd.Timedelta(days=horizon_days)]
