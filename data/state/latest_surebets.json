@@ -1,0 +1,58 @@
+[
+ {
+  "liga": "D1",
+  "spiel": "Hamburger SV – Bayer Leverkusen",
+  "anstoss": "2027-01-10T16:30:00Z",
+  "markt": "1X2",
+  "gewinn_pct": 0.0054,
+  "summe_implizit": 0.9946,
+  "beine": [
+   {
+    "ausgang": "1",
+    "quote": 6.6,
+    "quote_netto": 6.6,
+    "buchmacher": "Nordic Bet"
+   },
+   {
+    "ausgang": "X",
+    "quote": 5.4,
+    "quote_netto": 5.4,
+    "buchmacher": "Winamax (DE)"
+   },
+   {
+    "ausgang": "2",
+    "quote": 1.52,
+    "quote_netto": 1.52,
+    "buchmacher": "1xBet"
+   }
+  ]
+ },
+ {
+  "liga": "D1",
+  "spiel": "Borussia Dortmund – FSV Mainz 05",
+  "anstoss": "2027-01-08T19:30:00Z",
+  "markt": "1X2",
+  "gewinn_pct": 0.0013,
+  "summe_implizit": 0.9987,
+  "beine": [
+   {
+    "ausgang": "1",
+    "quote": 1.73,
+    "quote_netto": 1.73,
+    "buchmacher": "1xBet"
+   },
+   {
+    "ausgang": "X",
+    "quote": 4.6,
+    "quote_netto": 4.6,
+    "buchmacher": "Tipico"
+   },
+   {
+    "ausgang": "2",
+    "quote": 5.0,
+    "quote_netto": 4.92,
+    "buchmacher": "Smarkets"
+   }
+  ]
+ }
+]
