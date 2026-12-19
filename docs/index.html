@@ -80,6 +80,12 @@ button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{o
 .odds div{background:var(--bg);border-radius:8px;padding:6px 8px;text-align:center;font-size:12px;color:var(--mute);line-height:1.25}
 .odds b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px;color:var(--ink)}
 .odds .val{outline:2px solid var(--good)}
+.pre{margin-top:12px;background:var(--bg);border-radius:10px;padding:10px 14px}
+.pre h4{margin:0 0 4px;font:700 13px Inter,sans-serif;color:var(--acc);text-transform:uppercase;letter-spacing:.06em}
+.pre dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:0}
+.pre dl div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.pre dt{color:var(--mute)}.pre dd{margin:0;font-weight:600;text-align:right}
+.pre dd small{color:var(--mute);font-weight:500;margin-left:4px}
 .verdict{margin-top:10px;font-size:14px;font-weight:600}
 details{margin-top:8px}
 summary{cursor:pointer;color:var(--acc);font-size:14px;min-height:32px;display:flex;align-items:center}
@@ -126,7 +132,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .empty{background:var(--panel);border-radius:12px;padding:16px;color:var(--mute)}
 footer{background:#0b0614;color:var(--mute);font-size:15px}
 @media(max-width:900px){.hgrid,.grid2,.cards,.sure,.gloss{grid-template-columns:minmax(0,1fr)}.accs{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.links{display:none}.facts,.card .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.res{grid-template-columns:minmax(0,1fr)}.leg{grid-template-columns:30px minmax(0,1fr) 60px 80px;font-size:14px}table{font-size:13px}}
+@media(max-width:600px){.pre dl{grid-template-columns:minmax(0,1fr)}.links{display:none}.facts,.card .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.res{grid-template-columns:minmax(0,1fr)}.leg{grid-template-columns:30px minmax(0,1fr) 60px 80px;font-size:14px}table{font-size:13px}}
 </style>
 </head>
 <body>
@@ -229,6 +235,7 @@ footer{background:#0b0614;color:var(--mute);font-size:15px}
   <div class="wrap">
     <h2 style="margin-bottom:10px">Kurz erklärt</h2>
     <div class="gloss">
+      <div><b>Vorprognose</b> – Halbzeit, erstes Tor und Torzahl, berechnet aus den erwarteten Toren beider Teams. Rund 45 % der Tore fallen vor der Pause. „Halbzeit / Ende 1/1“ heißt: Heimteam führt zur Pause und gewinnt.</div>
       <div><b>Chance</b> – wie oft dieser Ausgang bei 100 gleichen Spielen ungefähr eintreten würde.</div>
       <div><b>Faire Quote</b> – 1 geteilt durch die Chance. Liegt die angebotene Quote darüber, „lohnt sich“ die Wette auf lange Sicht.</div>
       <div><b>Doppelte Chance</b> – zwei Ausgänge zusammen (z. B. 1X = Heimsieg oder Remis). Sicherer, aber kleinere Quote.</div>
@@ -275,6 +282,47 @@ function prog(f) {
   return {key: best[0], p: best[1], sym: best[2], label, conf, dc, sc: f.xg_h != null ? scores(f) : [],
           edge: f['edge_' + best[0]], odd: f['max_' + best[0]], book: f['book_' + best[0]]};
 }
+// Vorprognose aus den erwarteten Toren (Poisson); ca. 45 % der Tore fallen vor der Pause
+const HT = 0.45;
+function pre(f) {
+  const lh = f.xg_h, la = f.xg_a;
+  if (lh == null || la == null) return null;
+  const P = l => [0, 1, 2, 3, 4, 5, 6].map(k => pois(l, k));
+  const h1 = P(lh * HT), a1 = P(la * HT), h2 = P(lh * (1 - HT)), a2 = P(la * (1 - HT));
+  const res = (x, y) => (x > y ? '1' : x < y ? '2' : 'X');
+  const ht = {1: 0, X: 0, 2: 0}, sh = {1: 0, X: 0, 2: 0}, hf = {}, hsc = [];
+  for (let i = 0; i <= 6; i++) for (let j = 0; j <= 6; j++) {
+    const p = h1[i] * a1[j]; ht[res(i, j)] += p; hsc.push([i, j, p]);
+    for (let k = 0; k <= 6; k++) for (let l = 0; l <= 6; l++) {
+      const key = res(i, j) + '/' + res(i + k, j + l); hf[key] = (hf[key] || 0) + p * h2[k] * a2[l];
+    }
+  }
+  for (let k = 0; k <= 6; k++) for (let l = 0; l <= 6; l++) sh[res(k, l)] += h2[k] * a2[l];
+  const t = lh + la, e = Math.exp(-t);
+  const top = o => Object.entries(o).sort((a, b) => b[1] - a[1])[0];
+  return {ht, sh, htTop: top(ht), shTop: top(sh), hf: top(hf), hsc: hsc.sort((a, b) => b[2] - a[2])[0],
+    fg: [['h', lh / t * (1 - e)], ['a', la / t * (1 - e)], ['n', e]].sort((a, b) => b[1] - a[1])[0],
+    o15: 1 - e * (1 + t), o35: 1 - e * (1 + t + t * t / 2 + t ** 3 / 6),
+    csH: Math.exp(-la), csA: Math.exp(-lh), both: (1 - Math.exp(-t * HT)) * (1 - Math.exp(-t * (1 - HT)))};
+}
+const who = (f, s) => (s === '1' ? f.home : s === '2' ? f.away : 'Unentschieden');
+const hfText = (f, k) => { const [a, b] = k.split('/'); return (a === 'X' ? 'Pause remis' : 'Pause ' + who(f, a)) + ', Ende ' + (b === 'X' ? 'remis' : who(f, b)); };
+function preBlock(f) {
+  const v = pre(f); if (!v) return '';
+  const row = (l, val, p) => `<div><dt>${l}</dt><dd>${val}${p != null ? `<small>${pc(p)}</small>` : ''}</dd></div>`;
+  return `<div class="pre"><h4>Vorprognose</h4><dl>
+    ${row('1. Halbzeit holt', esc(who(f, v.htTop[0])), v.htTop[1])}
+    ${row('2. Halbzeit holt', esc(who(f, v.shTop[0])), v.shTop[1])}
+    ${row('Halbzeitstand', v.hsc[0] + ':' + v.hsc[1], v.hsc[2])}
+    ${row('Halbzeit / Ende', `<span title="${esc(hfText(f, v.hf[0]))}">${v.hf[0]}</span>`, v.hf[1])}
+    ${row('Erstes Tor', v.fg[0] === 'n' ? 'kein Tor' : esc(v.fg[0] === 'h' ? f.home : f.away), v.fg[1])}
+    ${row('Tor in beiden Halbzeiten', 'Ja', v.both)}
+    ${row('Mindestens 2 Tore', 'Ja', v.o15)}
+    ${row('4 oder mehr Tore', 'Ja', v.o35)}
+    ${row(esc(f.home) + ' ohne Gegentor', '', v.csH)}
+    ${row(esc(f.away) + ' ohne Gegentor', '', v.csA)}
+  </dl></div>`;
+}
 const ring = p => `<div class="ring" style="background:conic-gradient(var(--acc) ${p * 360}deg,#3a2760 0)"><span>${pc(p)}</span></div>`;
 const bar = f => `<div class="bar"><div class="b1" style="width:${f.p_h * 100}%">${pc(f.p_h)}</div><div class="bx" style="width:${f.p_d * 100}%">${pc(f.p_d)}</div><div class="b2" style="width:${f.p_a * 100}%">${pc(f.p_a)}</div></div><div class="blab"><span>1 · Heim</span><span>X · Remis</span><span>2 · Auswärts</span></div>`;
 const odds = f => `<div class="odds">${['h', 'd', 'a'].map((k, i) => `<div class="${(f['edge_' + k] ?? -1) > 0 ? 'val' : ''}">${['1', 'X', '2'][i]} · fair ${nf(f['fair_' + k])}<b>${nf(f['max_' + k])}</b>${esc(f['book_' + k] || '')}</div>`).join('')}</div>`;
@@ -297,7 +345,7 @@ function renderNext() {
       <div class="fact"><small>Sicherer: Doppelte Chance ${g.dc[0]}</small><b>${pc(g.dc[1])}</b></div>
       <div class="fact"><small>Mehr als 2 Tore</small><b>${pc(f.p_o25)}</b></div>
     </div>
-    ${bar(f)}${odds(f)}${verdict(g)}
+    ${bar(f)}${preBlock(f)}${odds(f)}${verdict(g)}
     <div class="why">${esc(f.gedanke)}</div>`;
 }
 
@@ -318,8 +366,8 @@ function renderFixtures() {
         <div class="fact"><small>Über 2,5 Tore</small><b>${pc(f.p_o25)}</b></div>
         <div class="fact"><small>Beide treffen</small><b>${pc(f.p_btts)}</b></div>
       </div>
-      ${bar(f)}${verdict(g)}
-      <details><summary>Quoten &amp; Begründung</summary>${odds(f)}
+      ${bar(f)}${preBlock(f)}
+      <details><summary>Quoten &amp; Begründung</summary>${odds(f)}${verdict(g)}
         <p>${esc(f.gedanke)}</p>
         <p class="sub">Weitere wahrscheinliche Ergebnisse: ${g.sc.slice(1, 4).map(s => `${s[0]}:${s[1]} (${pc(s[2])})`).join(' · ')} · Erwartete Tore ${nf(f.xg_h, 1)} : ${nf(f.xg_a, 1)} · ${f.n_books ?? ''} Buchmacher verglichen</p>
       </details></article>`;
